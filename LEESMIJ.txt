@@ -1,0 +1,31 @@
+BARBARA'S BROODPLANNER - zo zet je hem op je iPhone
+
+De app moet één keer online staan, zodat je iPhone hem kan openen.
+Dat kan gratis met GitHub Pages.
+
+1. ONLINE ZETTEN (eenmalig, op je computer)
+   a. Maak een gratis account op https://github.com
+   b. Klik rechtsboven op "+" en kies "New repository".
+      Naam: barbara. Kies "Public" en klik "Create repository".
+   c. Klik op de link "uploading an existing file".
+   d. Pak de zip uit en sleep alle bestanden uit de map naar het venster
+      (index.html, sw.js, manifest.webmanifest en de vier .png-bestanden).
+      Klik "Commit changes".
+   e. Ga naar Settings > Pages. Kies bij "Branch" de optie "main" en "/ (root)" en klik Save.
+   f. Na 1 à 2 minuten staat je app op:
+      https://JOUW-GEBRUIKERSNAAM.github.io/barbara/
+
+2. OP JE IPHONE ZETTEN
+   a. Open dat adres in Safari.
+   b. Tik op het deelicoon (vierkantje met pijl omhoog).
+   c. Kies "Zet op beginscherm" en tik "Voeg toe".
+   Je hebt nu een Barbara-icoon. De app opent schermvullend en werkt ook offline.
+
+GOED OM TE WETEN
+- Je bakboek, foto's en instellingen staan alleen op je telefoon.
+  Maak af en toe een back-up (Bakboek > Back-up > Back-up maken) en bewaar die in iCloud Drive.
+- Verwijder je het icoon van je beginscherm, dan ben je ook je bakboek kwijt. Maak dus eerst een back-up.
+- De timer piept alleen als de app openstaat. Laat je scherm aan,
+  en zet je telefoon niet op stil, want dan hoor je de piep niet.
+- Wil je later een nieuwe versie? Upload de nieuwe bestanden op dezelfde plek.
+  Open de app daarna twee keer, dan heb je de update.

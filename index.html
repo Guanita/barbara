@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Barbara">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#191512" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<title>Barbara's broodplanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;800&family=Inter:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: een kleine buurtbakkerij die je planning op een papiertje schetst; warm, los, zelfgemaakt.
+   IDEA: een bakkerijposter en bakbriefje: krijtwit papier, terracotta penseelschetsen, zwarte vette letters.
+   PICTURE: een handgetekende boule en de pot van Barbara in de kop; de timer als getekende ring.
+   COLOUR and TYPE: papier, inkt, terracotta; Inter Tight 800 in kleine letters, Inter, Caveat voor notities.
+   LAYOUT: posterkop, tabbladen (onderbalk op de telefoon), daaronder planner, timer of bakboek. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1e7,#191512);--ink:light-dark(#151210,#f2eadf);--soft:light-dark(#6e6458,#b3a797);
+--tc:light-dark(#c4553a,#e27b5c);--tcSoft:light-dark(#efd6c9,#4a2a20);--line:light-dark(#ddd2c1,#3a312a);--card:light-dark(#fbf8f2,#211c18);
+--hatch:light-dark(#e3dacc,#2f2822)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;font-weight:800;letter-spacing:-.035em;line-height:1.02;margin:0;text-wrap:balance;text-transform:lowercase}
+.script{font-family:Caveat,cursive;color:var(--tc);font-weight:600}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px,env(safe-area-inset-left))}
+header{padding-top:calc(18px + env(safe-area-inset-top))}
+.brand{display:flex;justify-content:space-between;align-items:baseline;font:800 15px "Inter Tight",sans-serif;letter-spacing:.02em}
+.brand .script{font-size:30px;letter-spacing:0}
+.poster{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:end;gap:10px;margin-top:6px}
+.poster svg{width:100%;height:auto;max-height:250px}
+.poster h1{font-size:clamp(46px,9vw,108px)}.poster h1 span{display:block;text-align:right;margin-top:-.08em}
+.poster p{margin:12px 0 0;font:500 13px "Inter Tight",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+nav.tabs{display:flex;gap:28px;border-bottom:1.5px solid var(--ink);margin-top:22px}
+nav.tabs a{font:800 21px "Inter Tight",sans-serif;letter-spacing:-.03em;color:var(--soft);text-decoration:none;padding:10px 0 8px;position:relative;display:flex;gap:8px;align-items:center}
+nav.tabs a[aria-current=page]{color:var(--ink)}
+nav.tabs a[aria-current=page]::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-5px;height:7px;background:var(--tc);border-radius:6px 2px 7px 3px;transform:rotate(-1deg)}
+.live{font:700 12.5px Inter,sans-serif;background:var(--tc);color:#fff;border-radius:999px;padding:2px 8px;letter-spacing:0;font-variant-numeric:tabular-nums}
+section.view{padding:28px 0 40px}section.view[hidden]{display:none}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(22px,3.5vw,48px)}
+h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:8px}h3{font-size:20px}
+.hint{color:var(--soft);font-size:14.5px;margin:0 0 14px;max-width:62ch}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--ink);font:600 15px Inter,sans-serif;padding:8px 15px;border-radius:999px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.where{display:grid;gap:10px;margin-bottom:24px;padding-bottom:22px;border-bottom:1px dashed var(--line)}
+.where label{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px}
+.days{display:grid;gap:8px}
+.drow,.ticks{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:10px;align-items:center}
+.day{font-weight:700;font-size:15px;line-height:1.2;background:none;border:0;color:var(--ink);text-align:left;padding:4px 0;cursor:pointer;font-family:inherit;min-height:40px}.day small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.bar{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:2px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.hr{height:40px;border:0;padding:0;background:var(--tcSoft);cursor:pointer;border-radius:3px}
+.hr:first-child{border-radius:12px 3px 3px 10px}.hr:last-child{border-radius:3px 10px 13px 3px}
+.hr.off{background:repeating-linear-gradient(135deg,var(--card) 0 5px,var(--hatch) 5px 7px)}.hr.past{opacity:.3;cursor:default}
+.ticks{font-size:12.5px;color:var(--soft)}.ticks div{display:grid;grid-template-columns:repeat(16,minmax(0,1fr))}.ticks div span{white-space:nowrap;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--soft);margin-top:10px}.legend i{display:inline-block;width:16px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;padding:9px 16px;border-radius:999px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn.solid{background:var(--ink);color:var(--bg)}.btn.tc{background:var(--tc);border-color:var(--tc);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--tc);outline-offset:2px}
+details.set{margin-top:24px;border-top:1px dashed var(--line);padding-top:14px}details.set summary{cursor:pointer;font-weight:700;min-height:32px}
+.set label{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.set input[type=number],.set select{width:7em}.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--tc)}
+.opts{display:grid;gap:12px}
+.opt{text-align:left;width:100%;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);border-radius:18px 14px 20px 12px;padding:14px 16px;cursor:pointer;font:inherit;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}
+.opt[aria-expanded=true]{background:var(--tcSoft);border-color:var(--tc)}
+.opt b{font:800 23px/1.1 "Inter Tight",sans-serif;letter-spacing:-.03em}.opt .meta{grid-column:1/-1;color:var(--soft);font-size:14px}
+.tag{font:600 19px Caveat,cursive;color:var(--tc);white-space:nowrap;align-self:start}
+.plan{margin:6px 0 10px;padding:4px 0 4px 4px}
+.plan h3{margin:20px 0 4px;font-size:22px}.plan h3:first-child{margin-top:6px}
+.ico{width:40px;height:40px;flex:none}.ico.big{width:76px;height:76px;display:block;margin-bottom:4px}
+.ev{display:grid;grid-template-columns:3.6em 40px minmax(0,1fr);align-items:start;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.ev time{font:800 17px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.ev span{font-size:15px;font-weight:600}.ev em{display:block;font-style:normal;font-weight:400;color:var(--soft);font-size:14px}
+.ev.key time{color:var(--tc)}
+.flow{display:flex;align-items:flex-start;overflow-x:auto;gap:0;padding:6px 2px 12px;margin:4px 0 6px;scroll-snap-type:x proximity}
+.fs{flex:none;display:grid;justify-items:center;text-align:center;width:84px;scroll-snap-align:start}.fs .ico{width:52px;height:52px}.fs b{font-size:13px;line-height:1.2;margin-top:2px}.fs small{color:var(--soft);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fa{flex:none;width:18px;height:2px;margin-top:26px;border-top:2px dashed var(--tc)}
+.note{border:1.5px dashed var(--line);border-radius:14px;padding:10px 14px;font-size:14px;color:var(--soft);margin:12px 0}
+.empty{padding:20px;border:1.5px dashed var(--line);border-radius:16px;color:var(--soft)}
+.cal{margin:22px 0 8px}
+.calb{display:flex;justify-content:flex-start;gap:10px;flex-wrap:wrap;align-items:center;padding:11px 14px;margin:6px 0;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;min-height:48px}
+.calb span{font-weight:700;flex:1}.calb .ico{width:32px;height:32px}.calb small{color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.calb::after{content:'+ agenda';font:600 19px Caveat,cursive;color:var(--tc);white-space:nowrap}.calb.done{border-color:var(--tc)}.calb.done::after{content:'✓ geopend'}
+/* timer */
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.tcard{border:1.5px solid var(--ink);border-radius:22px 16px 24px 14px;padding:20px;background:var(--card);display:grid;gap:10px;align-content:start}
+.tflow{display:flex;flex-wrap:wrap;gap:2px}.tflow .ico{width:46px;height:46px}.tl{list-style:none;margin:0;padding:0;color:var(--soft);font-size:14.5px}.tl li{display:flex;gap:8px;align-items:center}.tl .ico{width:28px;height:28px}
+.run{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.ring{position:relative;aspect-ratio:1;max-width:300px;width:100%}.ring svg{position:absolute;inset:0;width:100%;height:100%}
+.ring .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.clock{font:800 clamp(44px,8vw,68px)/1 "Inter Tight",sans-serif;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ring .lbl{color:var(--soft);font-size:14px;margin-top:6px}
+.now h2{font-size:clamp(30px,4.4vw,46px)}.now .how{font-size:16px;max-width:52ch;margin:8px 0 0}
+.alarm .clock{color:var(--tc)}.alarm .now h2{color:var(--tc)}
+@media(prefers-reduced-motion:no-preference){.alarm .ring{animation:wob .9s ease-in-out infinite}@keyframes wob{50%{transform:rotate(3deg) scale(1.03)}}}
+.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:2px}
+.steps li{display:grid;grid-template-columns:4.2em 32px minmax(0,1fr);align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.steps .ico{width:32px;height:32px}.steps li.done .ico{opacity:.5}.steps li time{font-weight:700;font-variant-numeric:tabular-nums}.steps li.done{color:var(--soft);text-decoration:line-through}.steps li.cur{color:var(--tc);font-weight:700}
+/* bakboek */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{border:1.5px solid var(--ink);border-radius:18px 12px 20px 12px;padding:14px 16px}.stat b{display:block;font:800 clamp(30px,4vw,42px)/1 "Inter Tight",sans-serif;letter-spacing:-.04em}.stat span{color:var(--soft);font-size:14px}
+.insight{font:600 22px/1.25 Caveat,cursive;color:var(--tc);margin:0 0 18px}
+.loaves{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.loaf{border:1.5px solid var(--ink);border-radius:20px 14px 22px 14px;overflow:hidden;background:var(--card);display:grid;cursor:pointer;text-align:left;color:var(--ink);font:inherit;padding:0}
+.loaf .ph{aspect-ratio:4/3;background:var(--tcSoft);display:grid;place-items:center;overflow:hidden}.loaf .ph img{width:100%;height:100%;object-fit:cover}.loaf .ph svg{width:55%}
+.loaf .bd{padding:12px 14px;display:grid;gap:4px}.loaf .bd b{font:800 19px "Inter Tight",sans-serif;letter-spacing:-.02em}.loaf .bd p{margin:0;color:var(--soft);font-size:14px;overflow-wrap:anywhere}
+.sc{display:flex;gap:12px;font-size:14px;flex-wrap:wrap}.sc span{white-space:nowrap}
+form.log{border:1.5px solid var(--ink);border-radius:22px 16px 24px 14px;padding:18px;background:var(--card);display:grid;gap:14px;margin-bottom:22px}
+form.log[hidden]{display:none}
+.fl{display:grid;gap:6px;font-weight:600;font-size:15px}.fl small{font-weight:400;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.rate{display:flex;gap:4px;flex-wrap:wrap;align-items:center}.rate button{border:0;background:none;padding:2px;cursor:pointer;min-width:44px;min-height:44px}
+.rate svg{width:40px;height:30px}.rate .ends{font-weight:400;color:var(--soft);font-size:13px}
+.pv{max-width:260px;border-radius:14px;overflow:hidden}.pv img{width:100%;display:block}
+.sync{font-size:13px;color:var(--soft);margin-top:-6px}
+nav.bot{display:none}
+@media(max-width:860px){.cols,.run,.tgrid{grid-template-columns:minmax(0,1fr)}.ring{margin:0 auto}}
+@media(max-width:600px){nav.tabs{display:none}
+ nav.bot{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1.5px solid var(--ink);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+ nav.bot a{display:grid;justify-items:center;gap:0;text-decoration:none;color:var(--soft);font:800 15px "Inter Tight",sans-serif;padding:4px;min-height:52px}
+ nav.bot a svg{width:34px;height:24px}nav.bot a[aria-current=page]{color:var(--tc)}
+ .poster{grid-template-columns:minmax(0,1fr)}.poster svg{max-height:170px}.poster h1{font-size:clamp(46px,15vw,72px)}
+ .drow,.ticks{grid-template-columns:4.1em minmax(0,1fr);gap:6px}.day{font-size:14px}.bar{gap:1px}.hr{height:36px}.ticks span.x{display:none}
+ body:not([data-view=planner]) .poster{display:none}body:not([data-view=planner]) .brand{margin-bottom:6px}
+ .stats{gap:8px}.stat{padding:10px}.two{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+<filter id="rough2"><feTurbulence type="fractalNoise" baseFrequency="0.08" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+<symbol id="miniloaf" viewBox="0 0 40 30"><path d="M3 22 C2 10 14 4 21 4 C31 4 38 11 37 21 C36 26 30 27 20 27 C9 27 3 26 3 22Z"/><path d="M11 13 C16 10 22 9 28 11" fill="none" stroke="var(--bg)" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-out" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><rect x="5" y="4" width="22" height="40" rx="3" fill="var(--card)"/><path d="M5 17h22M22 9v4M22 22v7"/><g transform="translate(14 6) scale(.62)"><path d="M17 13h14v4H17z" fill="var(--card)"/><path d="M16 17c-2 7-2 18 0 24 1 3 15 3 16 0 2-6 2-17 0-24" fill="var(--card)"/><path d="M15.2 30c0 4 .2 8 .8 11 1 3 15 3 16 0 .6-3 .8-7 .8-11z" fill="var(--tc)" stroke="none"/></g><path d="M30 12c6-3 11 0 12 5" stroke="var(--tc)"/><path d="M39 13l3 4 3-4" stroke="var(--tc)"/></g></symbol><symbol id="i-ref" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M17 13h14v4H17z" fill="var(--card)"/><path d="M16 17c-2 7-2 18 0 24 1 3 15 3 16 0 2-6 2-17 0-24" fill="var(--card)"/><path d="M15.2 30c0 4 .2 8 .8 11 1 3 15 3 16 0 .6-3 .8-7 .8-11z" fill="var(--tc)" stroke="none"/><path d="M36 9a8 8 0 1 1-4-5" stroke="var(--tc)"/><path d="M33 1l-1 4 4 1" stroke="var(--tc)"/></g></symbol><symbol id="i-feed" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M17 13h14v4H17z" fill="var(--card)"/><path d="M16 17c-2 7-2 18 0 24 1 3 15 3 16 0 2-6 2-17 0-24" fill="var(--card)"/><path d="M15.2 30c0 4 .2 8 .8 11 1 3 15 3 16 0 .6-3 .8-7 .8-11z" fill="var(--tc)" stroke="none"/><path d="M24 3l9-2 4 9-9 3z" fill="var(--tcSoft)"/><path d="M26 15v2M23 19v1M27 20v1" stroke="var(--tc)" stroke-width="2.6"/></g></symbol><symbol id="i-mix" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M5 25c0 12 8 18 19 18s19-6 19-18z" fill="var(--tcSoft)"/><path d="M3 25h42"/><path d="M13 25c2-6 8-8 11-5 4-4 10-2 11 5" fill="var(--card)"/><path d="M30 22L42 4" stroke-width="3"/><ellipse cx="43" cy="3" rx="2.5" ry="3.5" fill="var(--tcSoft)"/></g></symbol><symbol id="i-salt" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M17 16h14l2 24c0 4-18 4-18 0z" fill="var(--card)"/><path d="M17 16c0-7 14-7 14 0" fill="var(--tcSoft)"/><path d="M21 9v-1M24 8v-1M27 9v-1"/><path d="M13 3l1 1M9 7l1 1M14 9l1 1" stroke="var(--tc)" stroke-width="2.6"/><path d="M19 30h10" stroke="var(--tc)"/></g></symbol><symbol id="i-sf" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M5 25c0 12 8 18 19 18s19-6 19-18z" fill="var(--tcSoft)"/><path d="M3 25h42"/><path d="M12 25c3-4 8-5 12-4 5-2 10 0 12 4" fill="var(--card)"/><path d="M14 18C14 6 34 4 34 15" stroke="var(--tc)" stroke-width="2.6"/><path d="M30 13l4 3 3-4" stroke="var(--tc)" stroke-width="2.6"/></g></symbol><symbol id="i-cold" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M5 25c0 12 8 18 19 18s19-6 19-18z" fill="var(--tcSoft)"/><path d="M3 25h42"/><path d="M12 25c3-4 8-5 12-4 5-2 10 0 12 4" fill="var(--card)"/><path d="M36 3v14M30 6l12 8M42 6l-12 8" stroke="var(--tc)"/></g></symbol><symbol id="i-shape" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><ellipse cx="24" cy="42" rx="17" ry="3" fill="var(--tcSoft)" stroke="none"/><path d="M7 33c0-11 8-19 17-19s17 8 17 19c0 6-8 8-17 8S7 39 7 33z" fill="var(--card)"/><path d="M3 30c0-7 3-12 8-15" stroke="var(--tc)"/><path d="M8 13l3 2-1 4" stroke="var(--tc)"/><path d="M45 30c0-7-3-12-8-15" stroke="var(--tc)"/><path d="M40 13l-3 2 1 4" stroke="var(--tc)"/><path d="M15 24c2-3 5-4 8-4" stroke-width="1.8"/></g></symbol><symbol id="i-fridge" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><ellipse cx="22" cy="32" rx="18" ry="10" fill="var(--tcSoft)"/><ellipse cx="22" cy="32" rx="12" ry="6"/><ellipse cx="22" cy="32" rx="5" ry="2.5"/><path d="M40 4a8 8 0 1 0 6 12 7 7 0 0 1-6-12z" fill="var(--tc)"/></g></symbol><symbol id="i-oven" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M8 24h32v12c0 5-4 8-9 8H17c-5 0-9-3-9-8z" fill="var(--tc)"/><path d="M4 28h4M40 28h4"/><path d="M18 24c-1-4 4-6 12-6s10 2 9 6" fill="var(--tcSoft)"/><path d="M14 13c-3-3 3-5 0-9M24 13c-3-3 3-5 0-9M34 13c-3-3 3-5 0-9" stroke="var(--tc)"/></g></symbol><symbol id="i-bake" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M6 36c-1-11 8-19 18-19s19 8 18 19c0 4-8 5-18 5S6 40 6 36z" fill="var(--tc)"/><path d="M14 30c5-4 14-5 20-2" stroke="var(--card)" stroke-width="3"/><path d="M30 18L44 4" stroke-width="2.6"/><path d="M41 4l3 3"/></g></symbol><symbol id="i-lid" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M8 24h32v12c0 5-4 8-9 8H17c-5 0-9-3-9-8z" fill="var(--tc)"/><path d="M4 28h4M40 28h4"/><path d="M12 14c2-6 22-6 24 0" fill="var(--tcSoft)" transform="rotate(-14 24 14)"/><path d="M22 6h5" transform="rotate(-14 24 14)"/><path d="M20 21c-2-2 2-3 0-5M28 21c-2-2 2-3 0-5" stroke="var(--tc)"/></g></symbol><symbol id="i-done" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M6 36c-1-11 8-19 18-19s19 8 18 19c0 4-8 5-18 5S6 40 6 36z" fill="var(--tc)"/><path d="M3 44h42M9 41v3M39 41v3"/><path d="M17 12c-3-3 3-5 0-9M24 12c-3-3 3-5 0-9M31 12c-3-3 3-5 0-9" stroke="var(--tc)"/></g></symbol><symbol id="i-cut" viewBox="0 0 48 48"><g fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#rough2)"><path d="M4 38c-1-10 6-17 14-17h4v20H8c-3 0-4-1-4-3z" fill="var(--tc)"/><path d="M22 21v20" /><path d="M22 23c4 2 4 14 0 18" fill="var(--tcSoft)"/><path d="M28 6l16 16-3 3-16-16z" fill="var(--card)"/><path d="M25 9l-3 3"/></g></symbol><symbol id="ic-plan" viewBox="0 0 34 24"><rect x="4" y="3" width="26" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M4 9h26M11 1v5M23 1v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="ic-timer" viewBox="0 0 34 24"><circle cx="17" cy="13" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M17 13V8M14 2h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="ic-book" viewBox="0 0 34 24"><path d="M4 18 C4 9 12 4 17 4 C24 4 30 9 30 17 C30 21 25 21 17 21 C9 21 4 21 4 18Z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M11 12 C15 9 20 9 24 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</defs></svg>
+<header class="wrap">
+ <div class="brand"><span>BARBARA.</span><span class="script">zuurdesem</span></div>
+ <div class="poster">
+  <svg viewBox="0 0 520 260" aria-hidden="true">
+   <g filter="url(#rough)">
+    <ellipse cx="236" cy="226" rx="200" ry="14" fill="var(--tcSoft)"/>
+    <path d="M52 186 C40 108 128 54 236 52 C352 50 432 110 420 188 C414 220 360 228 236 228 C112 228 58 222 52 186Z" fill="var(--tc)"/>
+    <path d="M52 186 C40 108 128 54 236 52 C352 50 432 110 420 188 C414 220 360 228 236 228 C112 228 58 222 52 186Z" fill="none" stroke="var(--ink)" stroke-width="3"/>
+    <path d="M118 140 C170 98 280 86 352 112" fill="none" stroke="var(--bg)" stroke-width="13" stroke-linecap="round"/>
+    <path d="M124 136 C176 100 276 92 346 114" fill="none" stroke="var(--ink)" stroke-width="2.4"/>
+    <path d="M150 180 C190 168 236 166 270 172M300 166 C330 162 352 166 372 176M96 170 C108 160 122 158 134 162" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+   </g>
+   <g filter="url(#rough2)" fill="none" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round">
+    <path d="M448 120 h46 v10 h-46z"/><path d="M444 130 C440 160 440 210 446 226 C452 234 492 234 498 226 C504 210 504 160 498 130"/>
+    <path d="M446 178 C462 172 482 174 500 180" stroke="var(--tc)"/><circle cx="462" cy="200" r="3"/><circle cx="482" cy="212" r="4"/><circle cx="476" cy="190" r="2.5"/><circle cx="488" cy="160" r="2.5"/>
+   </g>
+   <text x="472" y="104" text-anchor="middle" font-family="Caveat,cursive" font-size="24" fill="var(--tc)">barbara</text>
+  </svg>
+  <div><h1>brood<span>&amp; barbara</span></h1><p>plannen · rijzen · bakken · proeven</p></div>
+ </div>
+ <nav class="tabs" aria-label="Onderdelen"><a href="#planner">planner</a><a href="#timer">timer <span class="live" id="liveTop" hidden></span></a><a href="#bakboek">bakboek</a></nav>
+</header>
+
+<main class="wrap">
+<section class="view" id="v-planner">
+ <div class="cols">
+ <div>
+  <div class="where"><h3>waar is barbara?</h3>
+   <div class="seg" role="group" aria-label="Waar is Barbara?"><button id="sF">In de koelkast</button><button id="sO">Staat al buiten</button></div>
+   <div id="outIn" hidden><label>Buiten sinds <input type="datetime-local" id="since"></label>
+   <label style="margin-top:8px"><input type="checkbox" id="hasFed" style="width:20px;height:20px;accent-color:var(--tc)"> al gevoed om <input type="datetime-local" id="fed"></label></div>
+  </div>
+  <h2>wanneer ben je thuis?</h2>
+  <p class="hint">Elk vakje is een uur van 07:00 tot 23:00. Tik een uur aan of sleep over meerdere uren om ze op <i>weg</i> te zetten. Tik op een dag om de hele dag om te zetten. 's Nachts slaap je.</p>
+  <div class="days" id="grid"></div>
+  <div class="legend"><span><i style="background:var(--tcSoft)"></i>thuis</span><span><i style="background:repeating-linear-gradient(135deg,var(--card) 0 5px,var(--hatch) 5px 7px)"></i>weg</span></div>
+  <div class="row"><button class="btn" id="allHome">Alles thuis</button></div>
+  <details class="set"><summary>Instellingen</summary>
+   <label>Minimaal in de koelkast (uur) <input type="number" id="minF" min="6" max="48" step="1"></label>
+   <label>Maximaal in de koelkast (uur) <input type="number" id="maxF" min="8" max="72" step="1"></label>
+   <label>Verfrissingen vóór het voeden <select id="ref"><option value="2">2 (standaard, sterker)</option><option value="1">1 (minimaal)</option></select></label>
+   <label>Noodoptie: koude bulk als vormen niet lukt <input type="checkbox" id="allowB"></label>
+   <label>Dagen vooruit <input type="number" id="days" min="3" max="10" step="1"></label>
+  </details>
+ </div>
+ <div><h2>je bakmomenten</h2><p class="hint" id="sum"></p><div class="opts" id="opts"></div></div>
+ </div>
+</section>
+
+<section class="view" id="v-timer" hidden></section>
+
+<section class="view" id="v-bakboek" hidden>
+ <div class="row" style="justify-content:space-between;margin:0 0 14px"><h2 style="margin:0">bakboek</h2><button class="btn tc" id="newLog">+ Brood vastleggen</button></div>
+ <p class="sync" id="sync"></p>
+ <details class="set" style="margin:0 0 18px;border-top:0;padding-top:0"><summary>Back-up</summary>
+  <p class="hint" style="margin-top:8px">Je bakboek staat alleen op dit apparaat. Maak af en toe een back-up en bewaar die in Bestanden of iCloud Drive. Met dezelfde back-up zet je alles terug op een nieuwe telefoon.</p>
+  <div class="row"><button class="btn" type="button" id="bkOut">Back-up maken</button><label class="btn" style="cursor:pointer">Back-up terugzetten<input type="file" id="bkIn" accept="application/json,.json" hidden></label><span id="bkMsg" class="hint" style="margin:0"></span></div>
+ </details>
+ <form class="log" id="logForm" hidden>
+  <h3 id="formTitle">nieuw brood</h3>
+  <div class="two">
+   <label class="fl">Gebakken op <input type="date" id="fDate" required></label>
+   <label class="fl">Uur in de koelkast <small>optioneel</small><input type="number" id="fFridge" min="0" max="96" step="1"></label>
+   <label class="fl">Hoogte in cm <small>optioneel</small><input type="number" id="fCm" min="0" max="30" step="0.5"></label>
+  </div>
+  <div class="fl">Foto <input type="file" id="fPhoto" accept="image/*"><div class="pv" id="fPv"></div></div>
+  <div class="fl">Smaak<div class="rate" id="rTaste" data-k="taste"></div></div>
+  <div class="fl">Hoogte en ovenrijs<div class="rate" id="rHeight" data-k="height"></div></div>
+  <label class="fl">Notities <small>kruim, korst, keukentemperatuur, wat je anders zou doen</small><textarea id="fNote" rows="3"></textarea></label>
+  <div class="row"><button class="btn solid" type="submit" id="fSave">Opslaan</button><button class="btn" type="button" id="fCancel">Annuleren</button><button class="btn" type="button" id="fDel" hidden>Verwijderen</button><span id="fMsg" class="hint" style="margin:0"></span></div>
+ </form>
+ <div id="book"></div>
+</section>
+</main>
+<nav class="bot" aria-label="Onderdelen"><a href="#planner"><svg><use href="#ic-plan"/></svg>planner</a><a href="#timer"><svg><use href="#ic-timer"/></svg><span id="liveBot">timer</span></a><a href="#bakboek"><svg><use href="#ic-book"/></svg>bakboek</a></nav>
+
+<script>
+const MIN=60e3,H=60*MIN;
+const H0=7,H1=23,NH=H1-H0;
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const ceilTo=(t,s)=>Math.ceil(t/s)*s;
+function range(a,b,s){const o=[];for(let t=ceilTo(a,s);t<=b;t+=s)o.push(t);return o}
+function blockOf(t){const h=new Date(t).getHours();return h>=H0&&h<H1?[dayKey(t),h-H0]:null}
+function homeAt(t,av){const b=blockOf(t);if(!b)return false;const r=av[b[0]];return!!(r&&r[b[1]])}
+function homeSpan(t,d,av){for(let x=t;x<t+d;x+=5*MIN)if(!homeAt(x,av))return false;return homeAt(t+d-MIN,av)}
+function pick(list,ok,cost){let best=null,bc=1/0;for(const t of list)if(ok(t)){const c=cost(t);if(c<bc){bc=c;best=t}}return best}
+
+/* Kettingen van verfrissingen. c.anchor: {kind:'fridge'} | {kind:'out',since,fed|null} */
+function buildReach(c){
+  // toestand: tijdstip + aantal verfrissingen (afgekapt op need), zodat ook langere ketens bewaard blijven
+  const need=c.need,reach=new Map(),av=c.av,now=c.now,end=c.now+(c.days+1)*24*H,a=c.anchor;
+  const key=(t,k)=>t+'|'+k,set=(t,k,v)=>{const ex=reach.get(key(t,k));if(!ex||ex.n>v.n)reach.set(key(t,k),Object.assign(v,{t,k}))};
+  if(a.fed!=null)set(a.fed,Math.min(1,need),{n:0,prev:null});
+  else for(const r of range(Math.max(a.since+H,now),Math.max(a.since,now)+24*H,30*MIN))
+    if(homeSpan(r,10*MIN,av))set(r,Math.min(1,need),{n:1,prev:null});
+  const starts=[...reach.values()].map(v=>v.t);
+  const slots=range(Math.min(...starts,now),end,30*MIN);
+  if(a.fed!=null&&!slots.includes(a.fed))slots.unshift(a.fed);
+  for(const p of slots)for(let k=0;k<=need;k++){const node=reach.get(key(p,k));if(!node)continue;
+    for(const r of range(Math.max(p+8*H,now),Math.max(p+24*H,now+H),30*MIN))
+      if(homeSpan(r,10*MIN,av))set(r,Math.min(k+1,need),{n:node.n+1,prev:key(p,k)})}
+  return reach;
+}
+function chainOut(F,c){
+  let best=null,bc=1/0;
+  for(const v of c.reach.values()){const g=F-v.t;if(g<8*H||g>24*H||v.k<c.need)continue;
+    const cost=v.n*100+Math.abs(g-10*H)/H;if(cost<bc){bc=cost;best=v}}
+  if(!best)return null;
+  const ref=[];let v=best;while(v){if(c.anchor.fed!==v.t)ref.unshift(v.t);v=v.prev?c.reach.get(v.prev):null}
+  return{out:null,ref};
+}
+function outBefore(R,c){for(let t=Math.floor((R-H)/(30*MIN))*30*MIN;t>=R-6*H;t-=30*MIN){if(t<c.now)return null;if(homeSpan(t,5*MIN,c.av))return t}return null}
+function chainFridge(F,c){
+  const home=t=>t>=c.now&&homeSpan(t,10*MIN,c.av);
+  const Rs=range(F-24*H,F-8*H,30*MIN).filter(home).sort((a,b)=>Math.abs(a-(F-10*H))-Math.abs(b-(F-10*H)));
+  for(const R of Rs){
+    if(c.refreshes===1){const o=outBefore(R,c);if(o!=null)return{out:o,ref:[R]};continue}
+    const R0s=range(R-24*H,R-10*H,30*MIN).filter(home).sort((a,b)=>Math.abs(a-(R-12*H))-Math.abs(b-(R-12*H)));
+    for(const R0 of R0s){const o=outBefore(R0,c);if(o!=null)return{out:o,ref:[R0,R]}}
+  }
+  return null;
+}
+function tryMix(M,c){
+  const av=c.av;
+  for(const o of[0,40,110,140,170,200])if(!homeSpan(M+o*MIN,10*MIN,av))return null;
+  let F,ch;const a=c.anchor;
+  if(a.kind==='out'&&a.fed!=null&&c.need<=1&&M-a.fed>=3*H&&M-a.fed<=8*H){F=a.fed;ch={out:null,ref:[],fedDone:true}}
+  else{
+    F=pick(range(M-8*H,M-3*H,30*MIN),t=>t>=c.now&&homeSpan(t,10*MIN,av),t=>Math.abs(t-(M-3.5*H)));
+    if(F==null)return null;
+    ch=a.kind==='fridge'?chainFridge(F,c):chainOut(F,c);if(!ch)return null;
+  }
+  let mode='std',cold=null;
+  let S=pick(range(M+410*MIN,M+500*MIN,15*MIN),t=>homeSpan(t,25*MIN,av),t=>Math.abs(t-(M+440*MIN)));
+  if(S==null){if(!c.allowB)return null;mode='B';cold=M+210*MIN;
+    S=pick(range(cold+4*H,cold+14*H,15*MIN),t=>homeSpan(t,25*MIN,av),t=>t);if(S==null)return null}
+  const inF=S+25*MIN;
+  const B=pick(range(inF+c.minF*H,inF+c.maxF*H,15*MIN),t=>homeSpan(t,75*MIN,av),t=>t);
+  if(B==null)return null;
+  const hS=new Date(S).getHours();
+  const score=(mode==='B'?1000:0)+(hS>=22||hS<7?40:0)+Math.abs(S-(M+440*MIN))/MIN/5
+    +Math.abs(F-(M-3.5*H))/H*3+ch.ref.length*4+(B-inF)/H*0.5;
+  return{M,F,S,B,inF,cold,mode,ch,score};
+}
+function generate(c){
+  c.need=c.refreshes;if(c.anchor.kind==='out')c.reach=buildReach(c);
+  const start=ceilTo(c.now,30*MIN),end=start+c.days*24*H,byDay=new Map();
+  for(let M=start;M<end;M+=30*MIN){const p=tryMix(M,c);if(!p||p.B>end+24*H)continue;
+    const k=dayKey(p.B),ex=byDay.get(k);if(!ex||p.score<ex.score)byDay.set(k,p)}
+  return[...byDay.values()].sort((a,b)=>a.B-b.B);
+}
+
+{
+const $=id=>document.getElementById(id);
+const DN=['zo','ma','di','wo','do','vr','za'],MN=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const dl=t=>{const d=new Date(t);return DN[d.getDay()]+' '+d.getDate()+' '+MN[d.getMonth()]};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toLocal=t=>{const d=new Date(t);return dayKey(t)+'T'+pad(d.getHours())+':'+pad(d.getMinutes())};
+const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* ---------- opslag: database waar het kan, anders dit apparaat ---------- */
+const store={db:null,uid:null,assets:null,remote:false};
+let S={av:{},anchor:'fridge',since:null,fed:null,hasFed:false,minF:12,maxF:30,ref:2,allowB:true,days:8,v:2,updated:0};
+Object.assign(S,lsGet('barbara-planner',{}));if(S.v!==2){S.ref=2;S.v=2}
+let lastWritten='',saveT=null;
+function save(){S.updated=Date.now();lsSet('barbara-planner',S);clearTimeout(saveT);saveT=setTimeout(pushPlanner,1500)}
+async function pushPlanner(){return;if(!store.remote)return;const body=JSON.stringify(S);if(body===lastWritten)return;
+  try{await store.db.doc(`data/users/${store.uid}/planner`).set(JSON.parse(body));lastWritten=body}catch(e){}}
+
+/* ---------- planner ---------- */
+let open=null,plans=[];
+function dayList(){const out=[],d=new Date();d.setHours(12,0,0,0);for(let i=0;i<S.days;i++){out.push(d.getTime());d.setDate(d.getDate()+1)}return out}
+function rowOf(k){const r=S.av[k];if(!r)return Array(NH).fill(true);if(r.length===3)return Array.from({length:NH},(_,i)=>{const h=H0+i;return r[h<12?0:h<17?1:2]});return r.slice()}
+function avFor(){const av={};for(const t of dayList()){const k=dayKey(t);av[k]=rowOf(k)}return av}
+function drawGrid(){
+  const now=Date.now();
+  let h='<div class="ticks"><i></i><div>'+[7,10,13,16,19,22].map((x,i)=>`<span class="${i%2?'x':''}" style="grid-column:${x-H0+1}">${pad(x)}u</span>`).join('')+'</div></div>';
+  for(const t of dayList()){const k=dayKey(t),r=rowOf(k);
+    h+=`<div class="drow"><button class="day" data-day="${k}">${dayKey(now)===k?'Vandaag':DN[new Date(t).getDay()]}<small>${dl(t).slice(3)}</small></button><div class="bar">`;
+    h+=r.map((on,i)=>{const end=new Date(t);end.setHours(H0+i+1,0,0,0);const past=end.getTime()<=now;
+      return`<button class="hr${on?'':' off'}${past?' past':''}" data-k="${k}" data-i="${i}" aria-pressed="${on}" aria-label="${dl(t)} ${pad(H0+i)}:00 ${on?'thuis':'weg'}" ${past?'disabled':''}></button>`}).join('')+'</div></div>'}
+  $('grid').innerHTML=h;
+}
+const ico=(k,c='')=>`<svg class="ico ${c}" aria-hidden="true"><use href="#i-${k}"/></svg>`;
+const SHORT={out:'Uit de koelkast',ref:'Verfrissen',feed:'Voeden',mix:'Deeg maken',salt:'Zout',sf:'Stretch & fold',cold:'Koude bulk',shape:'Vormen',fridge:'Koelkastnacht',oven:'Oven aan',bake:'Bakken',lid:'Deksel eraf',done:'Afkoelen'};
+const STEP={
+ out:['Barbara uit de koelkast','Laat haar 1 uur op kamertemperatuur komen.'],
+ ref:['Verfrissen','Ongeveer 100 g in de pot laten, de rest weggooien. 50 g roggebloem + 50 g lauwwarm water erbij, deksel losjes erop. Een warme plek (24–27 °C) helpt.'],
+ feed:['Voeden','50 g roggebloem + 50 g lauwwarm water erbij, niets weggooien.'],
+ mix:['Controleren en deeg maken','Is Barbara gerezen, vol belletjes en licht zurig? Klop dan 100 g starter los in 350 g lauwwarm water, doe 500 g T65 erbij en kneed 4–6 min. Laat het 30 min afgedekt rusten.'],
+ salt:['Zout','10 g zout erbij, 4–6 min kneden. Daarna 1 uur afgedekt rijzen.'],
+ sf:['Stretch and fold','Handen nat, deeg rekken en over zichzelf vouwen, kom een kwartslag draaien.'],
+ cold:['Deeg de koelkast in (koude bulk)','Deeg afgedekt in de koelkast zetten. Barbara (± 200 g) gaat ook terug.'],
+ shape:['Vormen','Poke-test: een kuiltje moet langzaam half terugveren. Rek het deeg uit tot een rechthoek, vouw de zijkanten naar het midden, rol het op en draai er een bol van. Leg die op zijn kop in een bebloemd rijsmandje.'],
+ fridge:['Koelkastnacht in','Mandje afdekken (douchemuts of zak) en in de koelkast zetten.'],
+ oven:['Oven aan','230 °C met de braadpan en het deksel erin, minstens 20 min.'],
+ bake:['Insnijden en bakken','Leg het deeg op nat bakpapier, snijd het in en til het in de hete pan. Bak 20 min met deksel.'],
+ lid:['Deksel eraf','Nog 20 min bakken.'],
+ done:['Uit de oven','Laat het brood minstens 1 uur afkoelen voor je het aansnijdt.']};
+function events(p){
+  const e=[],add=(t,k,x,c)=>e.push({t,k,x,c});
+  if(p.ch.out!=null)add(p.ch.out,'out');
+  p.ch.ref.forEach(t=>add(t,'ref'));
+  if(!p.ch.fedDone)add(p.F,'feed',`${String(Math.round((p.M-p.F)/H*10)/10).replace('.',',')} uur voor het mengen.`);
+  add(p.M,'mix',null,'key');add(p.M+40*MIN,'salt');
+  [110,140,170,200].forEach((o,i)=>add(p.M+o*MIN,'sf',i===3?(p.mode==='B'?'Ronde 4.':'Ronde 4. Daarna rijst het deeg ± 4 uur afgedekt, en in die tijd mag je weg.'):`Ronde ${i+1}.`,'key'));
+  if(p.mode==='B')add(p.cold,'cold','Dit is een eigen aanpassing en geen standaardschema. De rijs is minder voorspelbaar.');
+  add(p.S,'shape',p.mode==='B'?'Haal het deeg uit de koelkast, vorm het en zet het in het mandje.':null,'key');
+  add(p.inF,'fridge',(p.mode==='B'?'':'Barbara (± 200 g) gaat ook terug in de koelkast. ')+`Het brood staat ${Math.round((p.B-p.inF)/H)} uur in de koelkast.`);
+  add(p.B,'oven',null,'key');add(p.B+30*MIN,'bake');add(p.B+55*MIN,'lid');add(p.B+75*MIN,'done');
+  return e.sort((a,b)=>a.t-b.t);
+}
+function calEvents(p){
+  const g=[],add=(t,d,title,lines,ic)=>g.push({t,e:t+d*MIN,title,det:lines.join('\n'),ic});
+  const ev=events(p),line=v=>`${hm(v.t)}  ${STEP[v.k][0]}`;
+  if(p.ch.out!=null)add(p.ch.out,15,'Barbara uit de koelkast',['Laat haar 1 uur op kamertemperatuur komen.'],'out');
+  p.ch.ref.forEach((t,i)=>add(t,15,`Barbara verfrissen${p.ch.ref.length>1?' ('+(i+1)+'/'+p.ch.ref.length+')':''}`,[STEP.ref[1]],'ref'));
+  if(!p.ch.fedDone)add(p.F,15,'Barbara voeden',[STEP.feed[1],'Over 3–8 uur deeg maken.'],'feed');
+  const endD=p.mode==='B'?215:210;
+  add(p.M,endD,'Deeg maken + stretch & fold',[...ev.filter(v=>v.t>=p.M&&v.t<=p.M+endD*MIN).map(line),'',STEP.mix[1],'Tip: start de deegtimer in de app.'],'mix');
+  add(p.S,30,'Brood vormen + koelkast in',[STEP.shape[1],STEP.fridge[1],p.mode==='B'?'':'Barbara ook terug in de koelkast.'],'shape');
+  add(p.B,80,'Brood bakken',[...ev.filter(v=>v.t>=p.B).map(line),'','230 °C, braadpan met deksel. Daarna minstens 1 uur afkoelen.','Tip: start de baktimer in de app.'],'oven');
+  return g;
+}
+const gcal=x=>{const f=t=>new Date(t).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(x.title)+'&dates='+f(x.t)+'/'+f(x.e)+'&details='+encodeURIComponent(x.det)};
+const added=new Set();
+function calHTML(p){
+  return'<div class="cal"><h3>in je google agenda</h3><p class="hint">Tik op een afspraak. Google Agenda opent met alles al ingevuld, en dan klik je op <i>Opslaan</i>.</p>'+
+  calEvents(p).map(x=>{const id=x.title+x.t;return`<a class="calb${added.has(id)?' done':''}" data-id="${esc(id)}" href="${esc(gcal(x))}" target="_blank" rel="noopener">${ico(x.ic)}<span>${esc(x.title)}</span><small>${dl(x.t)} · ${hm(x.t)}–${hm(x.e)}</small></a>`}).join('')+'</div>';
+}
+function flowHTML(p){
+  const ev=events(p),seen=[];
+  for(const v of ev){if(['bake','lid','done','salt'].includes(v.k))continue;const last=seen[seen.length-1];
+    if(last&&last.k===v.k){last.n++;continue}seen.push({k:v.k,t:v.t,n:1})}
+  return'<div class="flow" role="list" aria-label="Doorloop">'+seen.map(s=>`<div class="fs" role="listitem">${ico(s.k)}<b>${SHORT[s.k]}${s.n>1?' ×'+s.n:''}</b><small>${DN[new Date(s.t).getDay()]} ${hm(s.t)}</small></div>`).join('<i class="fa" aria-hidden="true"></i>')+'</div>';
+}
+function planHTML(p){
+  let h=flowHTML(p),cur='';
+  for(const v of events(p)){const d=dl(v.t);if(d!==cur){h+=`<h3>${d}</h3>`;cur=d}
+    const[s,x]=STEP[v.k];h+=`<div class="ev ${v.c||''}"><time>${hm(v.t)}</time>${ico(v.k)}<span>${s}<em>${esc(v.x||x)}</em></span></div>`}
+  if(p.ch.ref.length>=4)h+='<p class="note">Barbara staat in dit plan lang buiten. Je kunt haar ook terug in de koelkast zetten en "In de koelkast" kiezen.</p>';
+  return h+'<p class="note">Is Barbara bij het mengen niet gerezen? Maak dan nog geen deeg. Verfris haar, zet haar op een warme plek en plan opnieuw.</p>'+calHTML(p)+'<div class="row"><button class="btn" data-copy>Kopieer schema</button></div>';
+}
+function copyText(p){let cur='',s='';for(const v of events(p)){const d=dl(v.t);if(d!==cur){s+=`\n${d}\n`;cur=d}s+=`${hm(v.t)}  ${STEP[v.k][0]}\n`}return'Broodplanning Barbara\n'+s}
+function run(){
+  const now=Date.now();let anchor={kind:'fridge'};
+  if(S.anchor==='out'){const since=S.since?new Date(S.since).getTime():now;anchor={kind:'out',since,fed:S.hasFed&&S.fed?new Date(S.fed).getTime():null}}
+  plans=generate({now,av:avFor(),days:S.days,minF:+S.minF,maxF:Math.max(+S.maxF,+S.minF),refreshes:+S.ref,allowB:S.allowB,anchor});
+  $('sum').textContent=plans.length?`${plans.length} bakmoment${plans.length>1?'en':''} past in je week. De aanrader staat open.`:'';
+  if(!plans.length){$('opts').innerHTML='<div class="empty">Er past nu niets. Zet meer uren op thuis, kijk verder vooruit, zet de noodoptie aan of maak het maximum aantal uur in de koelkast groter.</div>';return}
+  const firstStd=(plans.find(p=>p.mode==='std')||plans[0]).B;
+  if(open==null||(open!==-1&&!plans.some(p=>p.B===open)))open=firstStd;
+  $('opts').innerHTML=plans.map(p=>{const isO=p.B===open;
+    const lead=p.ch.out!=null?`Uit de koelkast ${dl(p.ch.out)} ${hm(p.ch.out)}`:(p.ch.ref.length?`Eerst verfrissen ${dl(p.ch.ref[0])} ${hm(p.ch.ref[0])}`:'Barbara is al gevoed');
+    return`<div><button class="opt" data-b="${p.B}" aria-expanded="${isO}"><b>bakken ${dl(p.B)}, ${hm(p.B)}</b>
+    <span class="tag">${p.mode==='B'?'noodoptie':p.B===firstStd?'aanrader':''}</span>
+    <span class="meta">${lead} · deeg ${dl(p.M)} ${hm(p.M)} · vormen ${hm(p.S)} · ${Math.round((p.B-p.inF)/H)} u koelkast</span></button>
+    ${isO?`<div class="plan">${planHTML(p)}</div>`:''}</div>`}).join('');
+}
+function syncTop(){
+  $('sF').setAttribute('aria-pressed',S.anchor==='fridge');$('sO').setAttribute('aria-pressed',S.anchor==='out');$('outIn').hidden=S.anchor!=='out';
+  $('since').value=S.since||'';$('fed').value=S.fed||'';$('hasFed').checked=!!S.hasFed;$('fed').disabled=!S.hasFed;
+  for(const k of['minF','maxF','days'])$(k).value=S[k];$('ref').value=S.ref;$('allowB').checked=S.allowB;
+}
+function all(noSave){syncTop();drawGrid();run();if(!noSave)save()}
+let paint=null,dirty=false;
+function setHour(b){if(!b||!b.classList.contains('hr')||b.disabled)return;const k=b.dataset.k,i=+b.dataset.i,r=rowOf(k);
+  if(r[i]===paint)return;r[i]=paint;S.av[k]=r;b.classList.toggle('off',!paint);b.setAttribute('aria-pressed',paint);dirty=true}
+$('grid').addEventListener('pointerdown',e=>{const b=e.target.closest('.hr');if(!b||b.disabled)return;e.preventDefault();paint=!rowOf(b.dataset.k)[+b.dataset.i];setHour(b)});
+$('grid').addEventListener('pointermove',e=>{if(paint==null)return;setHour(document.elementFromPoint(e.clientX,e.clientY)?.closest('.hr'))});
+const endPaint=()=>{if(paint==null)return;paint=null;if(dirty){dirty=false;all()}};
+addEventListener('pointerup',endPaint);addEventListener('pointercancel',endPaint);
+$('grid').addEventListener('click',e=>{const d=e.target.closest('.day');if(d){const k=d.dataset.day,now=Date.now(),r=rowOf(k);
+  const base=new Date(k+'T00:00');const idx=r.map((_,i)=>i).filter(i=>{const x=new Date(base);x.setHours(H0+i+1);return x.getTime()>now});
+  const v=!idx.every(i=>r[i]);idx.forEach(i=>r[i]=v);S.av[k]=r;all();return}
+  if(e.detail===0){const b=e.target.closest('.hr');if(b&&!b.disabled){paint=!rowOf(b.dataset.k)[+b.dataset.i];setHour(b);endPaint()}}});
+$('allHome').onclick=()=>{S.av={};all()};
+$('sF').onclick=()=>{S.anchor='fridge';all()};
+$('sO').onclick=()=>{S.anchor='out';if(!S.since)S.since=toLocal(Date.now());all()};
+$('since').onchange=e=>{S.since=e.target.value;all()};$('fed').onchange=e=>{S.fed=e.target.value;all()};
+$('hasFed').onchange=e=>{S.hasFed=e.target.checked;if(S.hasFed&&!S.fed)S.fed=toLocal(Date.now());all()};
+for(const k of['minF','maxF','days'])$(k).onchange=e=>{const v=+e.target.value;if(v>0)S[k]=Math.min(+e.target.max,Math.max(+e.target.min,v));all()};
+$('ref').onchange=e=>{S.ref=+e.target.value;all()};$('allowB').onchange=e=>{S.allowB=e.target.checked;all()};
+$('opts').addEventListener('click',async e=>{
+  const c=e.target.closest('[data-copy]');
+  if(c){const p=plans.find(x=>x.B===open);try{await navigator.clipboard.writeText(copyText(p));c.textContent='Gekopieerd'}catch(err){c.textContent='Kopiëren lukt hier niet'}return}
+  const a=e.target.closest('.calb');if(a){added.add(a.dataset.id);a.classList.add('done');return}
+  const o=e.target.closest('.opt');if(!o)return;const b=+o.dataset.b;open=open===b?-1:b;run()});
+
+/* ---------- timer ---------- */
+const SF='Handen nat, deeg naar je toe rekken en over zichzelf vouwen. Kom een kwartslag draaien en herhaal rondom.';
+const SEQ={
+ dough:{name:'deegdag',ic:'mix',start:'Deeg is gemengd',phases:[
+  {wait:30,label:'Deeg rust',ic:'salt',due:'Zout erbij',how:'10 g zout erbij en 4–6 min kneden.'},
+  {wait:60,label:'Rijzen',ic:'sf',due:'Stretch & fold 1',how:SF},
+  {wait:30,label:'Rijzen',ic:'sf',due:'Stretch & fold 2',how:SF},
+  {wait:30,label:'Rijzen',ic:'sf',due:'Stretch & fold 3',how:SF},
+  {wait:30,label:'Rijzen',ic:'sf',due:'Stretch & fold 4',how:SF+' Daarna begint de bulkrijs van ± 4 uur.'},
+  {wait:240,label:'Bulkrijs',ic:'shape',due:'Poke-test en vormen',how:'Een kuiltje moet langzaam half terugveren. Nog niet? Geef het 30 min extra. Klaar: vormen, in het mandje en de koelkast in.',more:30}]},
+ bake:{name:'bakdag',ic:'oven',start:'Oven staat aan',phases:[
+  {wait:30,label:'Oven voorverwarmen',ic:'bake',due:'Deeg in de pan, deksel erop',how:'Deeg op nat bakpapier, insnijden en in de hete pan tillen.'},
+  {wait:20,label:'Bakken met deksel',ic:'lid',due:'Deksel eraf',how:'Deksel eraf en nog 20 min bakken.'},
+  {wait:20,label:'Bakken zonder deksel',ic:'done',due:'Brood uit de oven',how:'Haal het brood eruit en laat het op een rooster afkoelen.'},
+  {wait:60,label:'Afkoelen',ic:'cut',due:'Aansnijden en vastleggen',how:'Proef, kijk naar de hoogte en leg dit brood vast in je bakboek.'}]}};
+let T=lsGet('barbara-timer',null);
+const saveT2=()=>lsSet('barbara-timer',T);
+let actx=null,lastBeep=0,wake=null;
+function unlockAudio(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}}
+function beep(){if(!actx)return;try{const t=actx.currentTime;[0,.35].forEach(d=>{const o=actx.createOscillator(),g=actx.createGain();o.type='triangle';o.frequency.value=d?988:784;o.connect(g);g.connect(actx.destination);
+  g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.4,t+d+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d+.3);o.start(t+d);o.stop(t+d+.32)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+async function keepAwake(){try{wake=await navigator.wakeLock?.request('screen')}catch(e){}}
+const fmt=ms=>{ms=Math.max(0,ms);const s=Math.ceil(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${pad(m)}:${pad(x)}`:`${pad(m)}:${pad(x)}`};
+function phaseEnd(){const ph=SEQ[T.seq].phases[T.i];return T.at+(ph.wait+(T.extra||0))*MIN}
+function startSeq(k){unlockAudio();keepAwake();T={seq:k,i:0,at:Date.now(),extra:0,log:[{label:SEQ[k].start,ic:SEQ[k].ic,t:Date.now()}]};saveT2();renderTimer()}
+function nextPhase(){const sq=SEQ[T.seq];T.log.push({label:sq.phases[T.i].due,ic:sq.phases[T.i].ic,t:Date.now()});
+  if(T.seq==='dough'&&T.i===sq.phases.length-1)lsSet('barbara-shaped',Date.now());
+  if(T.i<sq.phases.length-1){T.i++;T.at=Date.now();T.extra=0}else T.fin=true;saveT2();renderTimer()}
+function ringSVG(frac){const r=112,c=2*Math.PI*r;return`<svg viewBox="0 0 260 260" aria-hidden="true"><g filter="url(#rough)"><circle cx="130" cy="130" r="${r}" fill="none" stroke="var(--line)" stroke-width="16"/>
+<circle cx="130" cy="130" r="${r}" fill="none" stroke="var(--tc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="${c*frac} ${c}" transform="rotate(-90 130 130)"/></g></svg>`}
+function renderTimer(){
+  const v=$('v-timer');
+  if(!T||T.fin){const fin=T&&T.fin?T:null;
+    v.innerHTML=(fin?`<div class="note" style="margin-top:0"><b>${fin.seq==='bake'?'Je brood is klaar.':'Je deeg is gevormd en staat in de koelkast.'}</b> ${fin.seq==='bake'?'Leg hem vast in je bakboek.':'Start morgen de baktimer als de oven aan gaat.'}
+      <div class="row">${fin.seq==='bake'?'<button class="btn tc" data-act="log">Brood vastleggen</button>':''}<button class="btn" data-act="clear">Sluiten</button></div></div>`:'')+
+    `<h2>timer</h2><p class="hint">De timer piept als een stap begint, maar alleen als deze pagina openstaat. Zet het geluid van je telefoon aan en laat het scherm aan, of zet een wekker als back-up.</p>
+    <div class="tgrid">${['dough','bake'].map(k=>`<div class="tcard"><div class="tflow">${ico(SEQ[k].ic)}${SEQ[k].phases.map(p=>p.ic).filter((x,i,a)=>a.indexOf(x)===i).map(x=>ico(x)).join('')}</div>
+     <h3>${SEQ[k].name}</h3><ol class="tl">${SEQ[k].phases.map(p=>`<li>${ico(p.ic)}<span>${p.wait>=60?p.wait/60+' u':p.wait+' min'} → ${esc(p.due)}</span></li>`).join('')}</ol>
+     <button class="btn ${k==='dough'?'solid':'tc'}" data-start="${k}">Start: ${SEQ[k].start.toLowerCase()}</button></div>`).join('')}</div>`;
+    liveBadge();return}
+  const sq=SEQ[T.seq],ph=sq.phases[T.i];
+  v.innerHTML=`<div class="run" id="runBox"><div class="ring" id="ring"></div>
+   <div class="now">${ico(ph.ic,'big')}<span class="script" style="font-size:24px;display:block">${sq.name} · stap ${T.i+1} van ${sq.phases.length}</span><h2 id="nowH"></h2><p class="how" id="nowHow"></p>
+   <div class="row"><button class="btn tc" data-act="done" id="doneBtn"></button><button class="btn" data-act="more">+${ph.more||5} min</button><button class="btn" data-act="stop" id="stopBtn">Stoppen</button></div></div></div>
+   <ol class="steps">${T.log.map(l=>`<li class="done"><time>${hm(l.t)}</time>${ico(l.ic||sq.ic)}<span>${esc(l.label)}</span></li>`).join('')}
+   ${sq.phases.slice(T.i).map((p,j)=>`<li class="${j?'':'cur'}"><time>${j?'':'~'+hm(phaseEnd())}</time>${ico(p.ic)}<span>${esc(p.due)}</span></li>`).join('')}</ol>`;
+  tick(true);
+}
+function tick(force){
+  liveBadge();if(!T||T.fin)return;const box=$('runBox');const left=phaseEnd()-Date.now(),ph=SEQ[T.seq].phases[T.i],alarm=left<=0;
+  if(alarm&&Date.now()-lastBeep>3000){lastBeep=Date.now();beep()}
+  document.title=alarm?`Nu: ${ph.due}`:"Barbara's broodplanner";
+  if(!box)return;box.classList.toggle('alarm',alarm);
+  const tot=(ph.wait+(T.extra||0))*MIN;
+  $('ring').innerHTML=ringSVG(alarm?1:1-left/tot)+`<div class="mid"><div class="clock">${alarm?'nu!':fmt(left)}</div><div class="lbl">${alarm?'tijd voor de volgende stap':esc(ph.label)+' · klaar om '+hm(phaseEnd())}</div></div>`;
+  if(force||$('nowH').dataset.a!==String(alarm)){$('nowH').dataset.a=alarm;$('nowH').textContent=alarm?ph.due.toLowerCase():'straks: '+ph.due.toLowerCase();
+    $('nowHow').textContent=alarm?ph.how:'Als de timer afgaat: '+ph.how.charAt(0).toLowerCase()+ph.how.slice(1);$('doneBtn').textContent=alarm?'Gedaan, volgende':'Nu al gedaan'}
+}
+function liveBadge(){const on=T&&!T.fin;let txt='';if(on){const l=phaseEnd()-Date.now();txt=l<=0?'nu!':fmt(l)}
+  $('liveTop').hidden=!on;$('liveTop').textContent=txt;$('liveBot').textContent=on?txt:'timer'}
+$('v-timer').addEventListener('click',e=>{const s=e.target.closest('[data-start]');if(s){startSeq(s.dataset.start);return}
+  const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;unlockAudio();
+  if(act==='done')nextPhase();
+  else if(act==='more'){T.extra=(T.extra||0)+(SEQ[T.seq].phases[T.i].more||5);if(phaseEnd()<Date.now())T.extra=Math.ceil((Date.now()-T.at)/MIN)-SEQ[T.seq].phases[T.i].wait+(SEQ[T.seq].phases[T.i].more||5);saveT2();renderTimer()}
+  else if(act==='stop'){if(a.dataset.sure){T=null;saveT2();document.title="Barbara's broodplanner";renderTimer()}else{a.dataset.sure=1;a.textContent='Zeker? Tik nogmaals'}}
+  else if(act==='clear'){T=null;saveT2();renderTimer()}
+  else if(act==='log'){const sh=lsGet('barbara-shaped',0),st=T&&T.log[0]?T.log[0].t:Date.now();T=null;saveT2();renderTimer();location.hash='bakboek';
+    openForm(null,{fridge:sh&&st-sh<72*H&&st>sh?Math.round((st-sh)/H):''})}});
+setInterval(()=>tick(false),500);
+
+/* ---------- bakboek ---------- */
+let bakes=[],editing=null,draft={};
+const RL={taste:['matig','oké','lekker','heel lekker','heerlijk'],height:['plat','wat laag','goed','mooi hoog','prachtig hoog']};
+function rateHTML(k,val){return RL[k].map((l,i)=>`<button type="button" data-v="${i+1}" aria-label="${l}" aria-pressed="${val>i}" title="${l}"><svg fill="${val>i?'var(--tc)':'var(--line)'}"><use href="#miniloaf"/></svg></button>`).join('')+`<span class="ends">${val?RL[k][val-1]:'tik om te kiezen'}</span>`}
+function drawRates(){$('rTaste').innerHTML=rateHTML('taste',draft.taste||0);$('rHeight').innerHTML=rateHTML('height',draft.height||0)}
+for(const id of['rTaste','rHeight'])$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;draft[$(id).dataset.k]=+b.dataset.v;drawRates()});
+const photoSrc=b=>b.photoId?'/_blob/'+encodeURIComponent(b.photoId):(b.photoData&&b.photoData.startsWith('data:image/')?b.photoData:'');
+function openForm(b,pre){editing=b?b.id:null;draft=b?{...b}:{taste:0,height:0,...(pre||{})};
+  $('formTitle').textContent=b?'brood aanpassen':'nieuw brood';$('fDate').value=draft.date||dayKey(Date.now());
+  $('fFridge').value=draft.fridge??'';$('fCm').value=draft.cm??'';$('fNote').value=draft.note||'';$('fPhoto').value='';
+  const src=photoSrc(draft);$('fPv').innerHTML=src?`<img alt="Foto van dit brood" src="${esc(src)}">`:'';
+  $('fDel').hidden=!b;$('fDel').dataset.sure='';$('fDel').textContent='Verwijderen';$('fMsg').textContent='';
+  drawRates();$('logForm').hidden=false;$('logForm').scrollIntoView({behavior:'smooth',block:'start'})}
+$('newLog').onclick=()=>openForm(null);
+$('fCancel').onclick=()=>{$('logForm').hidden=true};
+function shrink(file,max,q){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);c.toBlob(b=>b?res({blob:b,canvas:c}):rej(),'image/jpeg',q)};
+  img.onerror=rej;img.src=URL.createObjectURL(file)})}
+$('fPhoto').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('fMsg').textContent='Foto verwerken…';
+  try{if(store.assets){const{blob}=await shrink(f,1400,.84);const up=await store.assets.upload(blob);draft.photoId=up.id;delete draft.photoData}
+    else{const{canvas}=await shrink(f,1100,.8);draft.photoData=canvas.toDataURL('image/jpeg',.8);delete draft.photoId}
+    $('fPv').innerHTML=`<img alt="Foto van dit brood" src="${esc(photoSrc(draft))}">`;$('fMsg').textContent=''}catch(err){$('fMsg').textContent='Deze foto lukte niet. Probeer een andere.'}};
+$('logForm').onsubmit=async e=>{e.preventDefault();
+  const b={id:editing||('b'+Date.now()),date:$('fDate').value,taste:draft.taste||0,height:draft.height||0,
+    fridge:$('fFridge').value===''?null:+$('fFridge').value,cm:$('fCm').value===''?null:+$('fCm').value,note:$('fNote').value.trim().slice(0,2000),created:draft.created||Date.now()};
+  if(draft.photoId)b.photoId=draft.photoId;if(draft.photoData)b.photoData=draft.photoData;
+  $('fSave').disabled=true;$('fMsg').textContent='Opslaan…';
+  try{await idb.put(b);bakes=bakes.filter(x=>x.id!==b.id).concat(b);drawBook();
+    $('logForm').hidden=true}catch(err){$('fMsg').textContent=err&&err.code==='quota_exceeded'?'De opslag is vol. Verwijder een paar oude broden.':'Opslaan lukte niet. Probeer het zo nog eens.'}
+  $('fSave').disabled=false};
+$('fDel').onclick=async e=>{const a=e.currentTarget;if(!a.dataset.sure){a.dataset.sure=1;a.textContent='Zeker? Tik nogmaals';return}
+  const b=bakes.find(x=>x.id===editing);if(!b)return;
+  try{await idb.del(b.id);bakes=bakes.filter(x=>x.id!==b.id);drawBook();$('logForm').hidden=true}catch(err){$('fMsg').textContent='Verwijderen lukte niet.'}};
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:0;
+const nl1=x=>x.toFixed(1).replace('.',',');
+function drawBook(){
+  const list=bakes.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.created-a.created);
+  if(!list.length){$('book').innerHTML=`<div class="empty" style="display:grid;gap:10px;justify-items:start"><svg viewBox="0 0 160 90" width="160" aria-hidden="true"><g filter="url(#rough2)" fill="none" stroke="var(--ink)" stroke-width="2.4"><ellipse cx="80" cy="50" rx="66" ry="30" fill="var(--tcSoft)"/><ellipse cx="80" cy="50" rx="50" ry="21"/><ellipse cx="80" cy="50" rx="33" ry="13"/><ellipse cx="80" cy="50" rx="16" ry="6"/></g></svg>
+   <b style="color:var(--ink)">Nog geen broden vastgelegd.</b>Na het bakken leg je hier een foto, de smaak en de hoogte vast. Zo zie je wat werkt.</div>`;return}
+  const t=list.filter(b=>b.taste).map(b=>b.taste),h=list.filter(b=>b.height).map(b=>b.height);
+  let ins='';const withF=list.filter(b=>b.fridge!=null&&b.taste&&b.height);
+  if(withF.length>=3){const sc=b=>b.taste+b.height,s=withF.slice().sort((a,b)=>sc(b)-sc(a)),top=s.slice(0,Math.ceil(s.length/2));
+    ins=`Je beste broden stonden gemiddeld ${Math.round(avg(top.map(b=>b.fridge)))} uur in de koelkast.`}
+  const best=list.filter(b=>b.taste&&b.height).sort((a,b)=>(b.taste+b.height)-(a.taste+a.height))[0];
+  $('book').innerHTML=`<div class="stats"><div class="stat"><b>${list.length}</b><span>broden</span></div>
+   <div class="stat"><b>${t.length?nl1(avg(t)):'–'}</b><span>smaak gemiddeld</span></div><div class="stat"><b>${h.length?nl1(avg(h)):'–'}</b><span>hoogte gemiddeld</span></div></div>
+   ${ins?`<p class="insight">${esc(ins)}</p>`:''}
+   <div class="loaves">${list.map(b=>{const src=photoSrc(b),d=b.date?new Date(b.date+'T12:00'):null;
+    return`<button class="loaf" data-id="${esc(b.id)}"><div class="ph">${src?`<img loading="lazy" alt="Brood van ${d?esc(dl(d.getTime())):''}" src="${esc(src)}">`:'<svg viewBox="0 0 40 30" aria-hidden="true" fill="var(--tc)" opacity=".55"><use href="#miniloaf"/></svg>'}</div>
+     <div class="bd"><b>${d?esc(dl(d.getTime())):'brood'}${best&&best.id===b.id&&list.length>1?' <span class="script" style="font-size:20px">beste tot nu</span>':''}</b>
+     <div class="sc"><span>smaak ${b.taste?b.taste+'/5':'–'}</span><span>hoogte ${b.height?b.height+'/5':'–'}${b.cm?' · '+esc(String(b.cm).replace('.',','))+' cm':''}</span>${b.fridge!=null?`<span>${esc(b.fridge)} u koelkast</span>`:''}</div>
+     ${b.note?`<p>${esc(b.note)}</p>`:''}</div></button>`}).join('')}</div>`;
+}
+$('book').addEventListener('click',e=>{const c=e.target.closest('.loaf');if(!c)return;const b=bakes.find(x=>x.id===c.dataset.id);if(b)openForm(b)});
+
+/* ---------- navigatie ---------- */
+const VIEWS=['planner','timer','bakboek'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'planner';
+  for(const x of VIEWS)$('v-'+x).hidden=x!==v;document.body.dataset.view=v;
+  document.querySelectorAll('nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(v==='timer')renderTimer()}
+addEventListener('hashchange',route);
+
+all(true);renderTimer();drawBook();route();
+
+/* ---------- opslag op dit apparaat ---------- */
+const idb={db:null,
+ open(){return new Promise((res,rej)=>{const r=indexedDB.open('barbara',1);r.onupgradeneeded=()=>r.result.createObjectStore('bakes',{keyPath:'id'});r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)})},
+ req(mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction('bakes',mode),q=fn(t.objectStore('bakes'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})},
+ all(){return this.req('readonly',s=>s.getAll())},put(b){return this.req('readwrite',s=>s.put(b))},del(id){return this.req('readwrite',s=>s.delete(id))}};
+(async()=>{try{await idb.open();bakes=await idb.all();drawBook();
+  try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}
+  $('sync').textContent='Je bakboek staat op deze telefoon. Maak af en toe een back-up.'}
+ catch(e){$('sync').textContent='Opslaan op dit apparaat lukt niet. Gebruik je een privévenster?'}})();
+$('bkOut').onclick=async()=>{const data=JSON.stringify({app:'barbara',v:1,saved:new Date().toISOString(),planner:S,bakes});
+  const name=`barbara-backup-${dayKey(Date.now())}.json`,file=new File([data],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Barbara back-up'});$('bkMsg').textContent='Back-up gedeeld.';return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);$('bkMsg').textContent='Back-up gedownload.'};
+$('bkIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(d.app!=='barbara'||!Array.isArray(d.bakes))throw 0;let n=0;
+    for(const b of d.bakes){if(!b||typeof b.id!=='string')continue;const c={id:b.id,date:String(b.date||''),taste:+b.taste||0,height:+b.height||0,fridge:b.fridge==null?null:+b.fridge,cm:b.cm==null?null:+b.cm,note:String(b.note||'').slice(0,2000),created:+b.created||Date.now()};
+      if(typeof b.photoData==='string'&&b.photoData.startsWith('data:image/'))c.photoData=b.photoData;await idb.put(c);n++}
+    if(d.planner&&typeof d.planner==='object'){S=Object.assign({},S,d.planner);lsSet('barbara-planner',S);all(true)}
+    bakes=await idb.all();drawBook();$('bkMsg').textContent=`${n} brood${n===1?'':'en'} teruggezet.`}catch(err){$('bkMsg').textContent='Dit bestand is geen Barbara-back-up.'}
+  e.target.value=''};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script></body></html>
